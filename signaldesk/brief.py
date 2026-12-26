@@ -4,6 +4,7 @@ from __future__ import annotations
 from .providers import fetch_history, fetch_news, PrivateCompanyError, DataUnavailableError
 from .technicals import analyze_technicals
 from .ml import ml_signal
+from .beginner import beginner_brief
 
 DISCLAIMER = ("SignalDesk is a research tool that synthesizes public data. "
               "It is not financial advice and cannot predict prices. "
@@ -13,10 +14,14 @@ def build_brief(ticker: str, horizon: str = "long") -> dict:
     try:
         h = fetch_history(ticker)
     except PrivateCompanyError as e:
-        return {"ticker": ticker.upper(), "private": True, "error": str(e),
-                "disclaimer": DISCLAIMER}
+        b = {"ticker": ticker.upper(), "private": True, "error": str(e),
+             "disclaimer": DISCLAIMER}
+        b["beginner"] = beginner_brief(b)
+        return b
     except DataUnavailableError as e:
-        return {"ticker": ticker.upper(), "error": str(e), "disclaimer": DISCLAIMER}
+        b = {"ticker": ticker.upper(), "error": str(e), "disclaimer": DISCLAIMER}
+        b["beginner"] = beginner_brief(b)
+        return b
     tech = analyze_technicals(h)
     news = fetch_news(ticker)
     ml = ml_signal(h, horizon)
@@ -39,6 +44,7 @@ def build_brief(ticker: str, horizon: str = "long") -> dict:
         "chart": {"dates": h.dates[-180:], "close": [round(c, 2) for c in h.close[-180:]]},
         "disclaimer": DISCLAIMER,
     }
+    brief["beginner"] = beginner_brief(brief)
     brief["markdown"] = to_markdown(brief)
     return brief
 

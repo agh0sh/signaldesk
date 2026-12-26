@@ -15,6 +15,46 @@ trend structure and catalysts.
 > and it says so in every brief. The ML signal's backtest is published below —
 > read it before trusting any single probability it prints.
 
+## v2: Beginner Mode 🌱
+
+Most people think stocks are Wolf of Wall Street. They're not — buying is a
+few clicks in an app. The hard part is understanding what you're buying and
+not hurting yourself. So Beginner Mode (the default view) translates every
+brief into plain English:
+
+- **What this company actually does** — one or two sentences. Curated for
+  well-known tickers, sector/industry data otherwise, and an honest
+  "we don't know — that's a yellow flag" when data is missing. Never invented.
+- **What you'd be buying** — a slice of the company, share price in everyday
+  terms, fractional shares explained.
+- **🎢 How bumpy is this ride?** — a traffic-light risk meter from recent
+  volatility, including a plain-words bad-month estimate. Binary catalyst
+  names (drug trials etc.) are called what they are: a coin flip.
+- **What could go wrong** — top risks in plain English, no jargon.
+- **🧮 Money calculator** — "what if I put in $500?" → shares you'd get and a
+  scenarios table (halves / −20% / +20% / doubles) in dollars, plus
+  position-size guardrails (single stocks under ~5–10% of savings).
+- **🐢 Slow-and-steady simulator** — dollar-cost averaging with an assumed
+  return slider, clearly labeled hypothetical.
+- **✅ Before you buy checklist** — interactive mirror: understand it? money
+  you won't need for 3+ years? emergency fund? buying on hype? would you hold
+  through a 30% drop?
+- **🚩 Scam red flags** — guaranteed returns, DM tips, doubling offers, urgency.
+- **🌱 Start here path** — index funds/ETFs as the boring default core vs
+  single stocks as spice (examples described generically, not recommended),
+  and how buying actually works step by step: brokerage → fund → ticker →
+  market vs limit order.
+- **📖 Tap-to-define glossary** — ticker, share, market cap, earnings,
+  dividend, volatility, ETF, index fund, and friends.
+
+Advanced mode keeps the full v1 brief (technicals, ML probability, scenarios).
+The ML honesty carries over: beginner copy explicitly says the model was
+right about as often as guessing "stocks usually go up."
+
+New API endpoints: `GET /api/beginner`, `POST /api/calculator`,
+`POST /api/dca`, `POST /api/checklist`. Every brief now includes a
+`beginner` field.
+
 ## The honest backtest
 
 Walk-forward evaluation (train on past, test on the next chunk, roll forward,

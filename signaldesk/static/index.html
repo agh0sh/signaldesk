@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SignalDesk — stock research assistant</title>
+<title>SignalDesk — stocks in plain English</title>
 <style>
 :root{--bg:#0b0e13;--panel:#131824;--line:#232c3d;--text:#e6ebf2;--muted:#8b98ab;
 --green:#2fbf71;--red:#e5484d;--amber:#f5a524;--accent:#4c9aff}
@@ -11,14 +11,15 @@ header{padding:28px 24px 8px;max-width:1080px;margin:auto}
 h1{margin:0;font-size:30px;letter-spacing:-.5px}h1 span{color:var(--accent)}
 .sub{color:var(--muted);margin:6px 0 20px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;max-width:1080px;margin:auto;padding:0 24px}
-input{flex:1;min-width:240px;background:var(--panel);border:1px solid var(--line);
+input[type=text]{flex:1;min-width:240px;background:var(--panel);border:1px solid var(--line);
 color:var(--text);border-radius:10px;padding:12px 14px;font-size:16px;text-transform:uppercase}
 .toggle{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .toggle button{background:var(--panel);color:var(--muted);border:0;padding:12px 16px;cursor:pointer;font-size:15px}
 .toggle button.on{background:var(--accent);color:#fff}
+.toggle.mode button.on{background:var(--green);color:#04150a;font-weight:700}
 .go{background:var(--green);color:#04150a;border:0;border-radius:10px;padding:12px 22px;
 font-weight:700;cursor:pointer;font-size:15px}
-main{max-width:1080px;margin:auto;padding:22px 24px 60px;display:grid;gap:18px}
+main{max-width:1080px;margin:auto;padding:22px 24px 20px;display:grid;gap:18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 .card h2{margin:0 0 2px;font-size:22px}.price{font-size:20px;font-weight:700}
 .muted{color:var(--muted)}.score{float:right;text-align:center}
@@ -33,21 +34,67 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
 .tag{background:#1d2a44;color:#9db9e8;border-radius:20px;padding:1px 9px;font-size:12px;margin-left:6px}
 footer{max-width:1080px;margin:auto;padding:0 24px 40px;color:var(--muted);font-size:13px}
 .err{border-color:#5a2b2b}
+.plain{font-size:16px}
+.meter{display:flex;gap:5px;align-items:center;margin:8px 0}
+.meter i{width:44px;height:12px;border-radius:6px;background:#232c3d;display:block}
+.meter i.on-green{background:var(--green)}.meter i.on-amber{background:var(--amber)}
+.meter i.on-red{background:var(--red)}
+.meter b{margin-left:10px}
+.chip{display:inline-block;background:#1d2a44;color:#9db9e8;border:1px solid var(--line);
+border-radius:20px;padding:3px 12px;margin:3px 4px 3px 0;cursor:pointer;font-size:13px}
+.chip:hover{border-color:var(--accent)}
+.def{background:#0e1320;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.calc{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.calc input[type=number]{width:130px;background:#0e1320;border:1px solid var(--line);
+color:var(--text);border-radius:8px;padding:9px 11px;font-size:15px}
+.calc button,.smallbtn{background:var(--accent);color:#fff;border:0;border-radius:8px;
+padding:9px 16px;cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.neg{color:var(--red)}.pos{color:var(--green)}
+label.check{display:flex;gap:10px;align-items:flex-start;background:#0e1320;
+border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
+label.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--green)}
+input[type=range]{accent-color:var(--green);width:180px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+ol li{margin:8px 0}
+.hidden{display:none}
 </style></head><body>
 <header><h1>Signal<span>Desk</span></h1>
-<p class="sub">Research briefs that synthesize price action, technicals, public news
-catalysts, and an honestly-backtested ML signal. Research tool — not financial advice.</p></header>
+<p class="sub" id="sub">Stocks in plain English. No Wolf of Wall Street nonsense —
+what a company does, how bumpy the ride is, and what could go wrong.
+Research tool — not financial advice.</p></header>
 <div class="bar">
-<input id="tickers" value="NVDA, VKTX" aria-label="Tickers, comma separated">
+<input type="text" id="tickers" value="NVDA, VKTX" aria-label="Tickers, comma separated">
+<div class="toggle mode" role="group" aria-label="Mode">
+<button id="m-beginner" class="on">🌱 Beginner</button>
+<button id="m-advanced">Advanced</button></div>
 <div class="toggle"><button id="h-short">Short-term</button>
 <button id="h-long" class="on">Long-term</button></div>
-<button class="go" id="go">Build briefs</button></div>
-<main id="out"><p class="muted">Enter tickers (e.g. NVDA, VKTX) and build a brief.
-Private companies like Figure AI will be explained, not analyzed.</p></main>
+<button class="go" id="go">Explain these stocks</button></div>
+<main id="out"><p class="muted">Type a ticker (the short code, like NVDA) and hit
+the button. New here? The "Start here" section below is for you.</p></main>
+<main id="beginner-sections"></main>
 <footer id="foot"></footer>
 <script>
 let horizon='long';
+let mode=localStorage.getItem('signaldesk-mode')||'beginner';
+let GLOSSARY={};
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function applyMode(){
+  $('m-beginner').classList.toggle('on',mode==='beginner');
+  $('m-advanced').classList.toggle('on',mode==='advanced');
+  $('go').textContent=mode==='beginner'?'Explain these stocks':'Build briefs';
+  $('sub').textContent=mode==='beginner'
+    ?'Stocks in plain English. No Wolf of Wall Street nonsense — what a company does, how bumpy the ride is, and what could go wrong. Research tool — not financial advice.'
+    :'Research briefs that synthesize price action, technicals, public news catalysts, and an honestly-backtested ML signal. Research tool — not financial advice.';
+  $('beginner-sections').classList.toggle('hidden',mode!=='beginner');
+  if(window._briefs)render(window._briefs);
+}
+$('m-beginner').onclick=()=>{mode='beginner';localStorage.setItem('signaldesk-mode',mode);applyMode()};
+$('m-advanced').onclick=()=>{mode='advanced';localStorage.setItem('signaldesk-mode',mode);applyMode()};
 for(const h of ['short','long'])$('h-'+h).onclick=()=>{horizon=h;
   $('h-short').classList.toggle('on',h==='short');
   $('h-long').classList.toggle('on',h==='long')};
@@ -60,8 +107,54 @@ function chart(c){if(!c||!c.close.length)return'';
   <div class="muted" style="display:flex;justify-content:space-between"><span>${c.dates[0]}</span>
   <span>6 months</span><span>${c.dates[c.dates.length-1]}</span></div>`}
 function stat(l,v){return `<div class="stat"><small>${l}</small><b>${v??'—'}</b></div>`}
-function card(b){
-  if(b.error)return `<section class="card err"><h2>${b.ticker}</h2><p>${b.error}</p></section>`;
+function meter(r){
+  if(!r||!r.level)return `<p class="plain">🎢 <b>How bumpy is this ride?</b> ${esc(r?r.plain:'')}</p>`;
+  let bars='';for(let i=1;i<=5;i++)bars+=`<i class="${i<=r.level?'on-'+r.color:''}"></i>`;
+  return `<h3>🎢 How bumpy is this ride?</h3><div class="meter">${bars}<b>${esc(r.label)}</b></div>
+  <p class="plain">${esc(r.plain)}</p>`}
+function glossaryChips(terms,uid){
+  return `<h3>📖 Words you'll see (tap one)</h3><div>${
+    terms.map(t=>`<button class="chip" onclick="showDef('${uid}','${t}')">${t}</button>`).join('')}
+    </div><div id="def-${uid}"></div>`}
+window.showDef=(uid,term)=>{
+  $( 'def-'+uid).innerHTML=`<div class="def"><b>${esc(term)}:</b> ${esc(GLOSSARY[term]||'')}</div>`};
+function calcBox(b,uid){
+  return `<h3>🧮 What if I put in…?</h3>
+  <div class="calc"><span>$</span><input type="number" id="amt-${uid}" value="500" min="1">
+  <button onclick="runCalc('${uid}',${b.snapshot.price})">Show me</button>
+  <span class="muted">into ${b.ticker} at $${b.snapshot.price}/share</span></div>
+  <div id="calc-${uid}"></div>`}
+window.runCalc=async(uid,price)=>{
+  const amount=parseFloat($('amt-'+uid).value);
+  const r=await fetch('/api/calculator',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({amount,price})});
+  const d=await r.json();
+  if(!r.ok){$('calc-'+uid).innerHTML='<p class="cautious">Enter a positive amount.</p>';return}
+  $('calc-'+uid).innerHTML=`<p class="plain">$${d.amount.toLocaleString()} buys about
+   <b>${d.shares} shares</b> (fractional shares make the exact amount fine).</p>
+   <table><tr><th>If the stock…</th><th>Your money becomes</th><th>Gain / loss</th></tr>
+   ${d.scenarios.map(s=>`<tr><td>${s.label} (${s.change_pct>0?'+':''}${s.change_pct}%)</td>
+     <td>$${s.value.toLocaleString()}</td>
+     <td class="${s.gain_loss>=0?'pos':'neg'}">${s.gain_loss>=0?'+':'−'}$${Math.abs(s.gain_loss).toLocaleString()}</td></tr>`).join('')}
+   </table><p>${esc(d.guidance)}</p><p class="muted">${esc(d.note)}</p>`};
+function beginnerCard(b,uid){
+  const bg=b.beginner||{},s=b.snapshot;
+  return `<section class="card"><h2>${b.ticker}</h2>
+  <div class="price">$${s.price} <span class="${s.change_1d_pct>=0?'constructive':'cautious'}">
+  ${s.change_1d_pct}% today</span></div>
+  <div class="muted">as of ${b.as_of} · ${b.source}</div>${chart(b.chart)}
+  <h3>🏢 What this company actually does</h3><p class="plain">${esc(bg.what_company_does)}</p>
+  <h3>🛒 What you'd be buying</h3><p class="plain">${esc(bg.what_you_buy?bg.what_you_buy.plain:'')}</p>
+  <h3>🧭 The short version</h3><p class="plain">${esc(bg.verdict_plain)}</p>
+  ${meter(bg.risk)}
+  <h3>⚠️ What could go wrong</h3><ul>${(bg.what_could_go_wrong||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <p class="muted">🤖 About the computer model: ${esc(bg.ml_plain||'')}</p>
+  ${calcBox(b,uid)}
+  ${b.news.length?`<h3>📰 Recent headlines</h3><ul class="news">${b.news.slice(0,5).map(n=>
+    `<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></li>`).join('')}</ul>`:''}
+  ${glossaryChips(bg.glossary_terms||[],uid)}
+  </section>`}
+function advancedCard(b){
   const s=b.snapshot,ml=b.ml_signal;
   return `<section class="card"><div class="score ${b.signal_label}"><b>${b.signal_score}</b>
   <small>${b.signal_label} · ${b.horizon}</small></div>
@@ -74,29 +167,101 @@ function card(b){
   ${stat('Support',s.support_60d)}${stat('Resistance',s.resistance_60d)}
   ${stat('52w range',s.low_52w+'–'+s.high_52w)}
   ${stat('ML P(up) '+(ml.horizon_days||'')+'d',ml.available?Math.round(ml.prob_up*100)+'%':'n/a')}</div>
-  <h3>Thesis points</h3><ul>${b.thesis_points.map(r=>`<li>${r}</li>`).join('')}</ul>
-  <h3>Scenarios</h3><ul><li><b>Bull:</b> ${b.scenarios.bull}</li>
-  <li><b>Bear:</b> ${b.scenarios.bear}</li><li><b>Base:</b> ${b.scenarios.base}</li></ul>
-  <h3>Risks</h3><ul>${b.risks.map(r=>`<li>${r}</li>`).join('')}</ul>
+  <h3>Thesis points</h3><ul>${b.thesis_points.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <h3>Scenarios</h3><ul><li><b>Bull:</b> ${esc(b.scenarios.bull)}</li>
+  <li><b>Bear:</b> ${esc(b.scenarios.bear)}</li><li><b>Base:</b> ${esc(b.scenarios.base)}</li></ul>
+  <h3>Risks</h3><ul>${b.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
   ${b.news.length?`<h3>Recent headlines</h3><ul class="news">${b.news.slice(0,6).map(n=>
-    `<li><a href="${n.link}" target="_blank" rel="noopener">${n.title}</a>${
-     n.catalysts.map(c=>`<span class="tag">${c}</span>`).join('')}</li>`).join('')}</ul>`:''}
+    `<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>${
+     n.catalysts.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</li>`).join('')}</ul>`:''}
   </section>`}
+function card(b,i){
+  if(b.error)return `<section class="card err"><h2>${esc(b.ticker)}</h2><p>${esc(b.error)}</p>
+    ${mode==='beginner'?'<p class="muted">Private companies can\'t be bought on a stock app — '
+    +'only people invited into private funding rounds can own them. When/if it IPOs '
+    +'(goes public), it becomes buyable like any other stock.</p>':''}</section>`;
+  return mode==='beginner'?beginnerCard(b,'c'+i):advancedCard(b)}
+function render(briefs){$('out').innerHTML=briefs.map(card).join('')}
 async function run(){
   const tickers=$('tickers').value.split(/[,\s]+/).filter(Boolean);
-  $('out').innerHTML='<p class="muted">Fetching public data and building briefs…</p>';
+  $('out').innerHTML='<p class="muted">Fetching public data…</p>';
   try{
     const r=await fetch('/api/brief',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({tickers,horizon})});
     const d=await r.json();
-    $('out').innerHTML=d.briefs.map(card).join('');
+    window._briefs=d.briefs;render(d.briefs);
     $('foot').textContent=d.disclaimer;
-  }catch(e){$('out').innerHTML='<p class="cautious">Request failed: '+e+'</p>'}}
+  }catch(e){$('out').innerHTML='<p class="cautious">Request failed: '+esc(e)+'</p>'}}
 $('go').onclick=run;
 $('tickers').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+
+/* ---------- beginner sections: start here, DCA, checklist, scams, glossary ---------- */
+let CHECKLIST=[];
+function beginnerSections(d){
+  GLOSSARY=d.glossary;CHECKLIST=d.checklist;
+  const sh=d.start_here;
+  $('beginner-sections').innerHTML=`
+  <section class="card"><h2>🌱 ${esc(sh.headline)}</h2><p class="plain">${esc(sh.core_idea)}</p>
+    <div class="two"><div><h3>${esc(sh.index_funds.title)}</h3><p>${esc(sh.index_funds.body)}</p></div>
+    <div><h3>${esc(sh.single_stocks.title)}</h3><p>${esc(sh.single_stocks.body)}</p></div></div>
+    <h3>How buying actually works, step by step</h3>
+    <ol>${sh.how_buying_works.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <h3>Golden rules</h3><ul>${sh.golden_rules.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></section>
+  <section class="card"><h2>🐢 The slow-and-steady simulator</h2>
+    <p class="plain">Most long-term investors don't try to pick the perfect day. They
+    auto-invest the same amount every month — called dollar-cost averaging — and let
+    time do the work. Try it:</p>
+    <div class="calc"><span>$</span><input type="number" id="dca-monthly" value="100" min="1">
+    <span>/month for</span><input type="number" id="dca-years" value="10" min="1" max="50">
+    <span>years, assuming</span><input type="range" id="dca-return" min="0" max="12" step="0.5" value="7">
+    <b id="dca-return-label">7%/yr</b>
+    <button onclick="runDca()">Simulate</button></div>
+    <div id="dca-out"></div></section>
+  <section class="card"><h2>✅ Before you buy anything</h2>
+    <p class="plain">Tick what's true for you. This isn't a test you pass or fail —
+    it's a mirror.</p>
+    ${d.checklist.map(c=>`<label class="check"><input type="checkbox" id="chk-${c.id}"
+      onchange="runChecklist()"><span>${esc(c.question)}</span></label>`).join('')}
+    <div id="checklist-out"></div></section>
+  <section class="card"><h2>🚩 Scam red flags</h2>
+    <p class="plain">Beginners are the #1 target for investment scams. If you see
+    any of these, walk away — no exceptions, no "but this one seems legit".</p>
+    <ul>${d.scam_red_flags.map(f=>`<li><b>${esc(f.flag)}</b> — ${esc(f.why)}</li>`).join('')}</ul></section>
+  <section class="card"><h2>📖 Words you'll see</h2>
+    <div>${Object.keys(d.glossary).map(t=>
+      `<button class="chip" onclick="showDef('gloss','${t}')">${t}</button>`).join('')}</div>
+    <div id="def-gloss"></div></section>`;
+  runDca();
+}
+window.runDca=async()=>{
+  const monthly=parseFloat($('dca-monthly').value),years=parseFloat($('dca-years').value),
+        ret=parseFloat($('dca-return').value);
+  $('dca-return-label').textContent=ret+'%/yr';
+  const r=await fetch('/api/dca',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({monthly,years,annual_return_pct:ret})});
+  const d=await r.json();if(!r.ok)return;
+  $('dca-out').innerHTML=`<p class="plain">You'd put in
+   <b>$${d.total_contributed.toLocaleString()}</b> total. At a smooth
+   ${d.assumed_annual_return_pct}%/yr it would hypothetically grow to
+   <b>$${d.hypothetical_value.toLocaleString()}</b>
+   (+$${d.hypothetical_growth.toLocaleString()} of growth).</p>
+   <p class="muted">${esc(d.note)}</p>`};
+document.addEventListener('input',e=>{if(e.target.id==='dca-return')runDca()});
+window.runChecklist=async()=>{
+  const answers={};
+  for(const c of CHECKLIST)answers[c.id]=$('chk-'+c.id).checked;
+  const r=await fetch('/api/checklist',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({answers})});
+  const d=await r.json();
+  $('checklist-out').innerHTML=`<div class="def"><p class="plain">${esc(d.summary)}</p>
+   ${d.flags.length?'<p><b>Worth pausing on:</b></p><ul>'+
+     d.flags.map(f=>`<li>${esc(f.why)}</li>`).join('')+'</ul>':''}
+   <p class="muted">${esc(d.note)}</p></div>`};
+fetch('/api/beginner').then(r=>r.json()).then(d=>{beginnerSections(d);applyMode()}).catch(()=>applyMode());
 fetch('/api/backtest').then(r=>r.json()).then(bt=>{
   if(bt.short)$('foot').textContent=
    `ML walk-forward backtest — short (5d): ${(bt.short.accuracy*100).toFixed(1)}% vs naive ${(bt.short.naive_always_up*100).toFixed(1)}% · `+
    `long (60d): ${(bt.long.accuracy*100).toFixed(1)}% vs naive ${(bt.long.naive_always_up*100).toFixed(1)}%. `+
    'Research tool, not financial advice.'}).catch(()=>{});
+applyMode();
 </script></body></html>
