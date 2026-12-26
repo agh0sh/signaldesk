@@ -1,0 +1,2 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json",
+ "functions":{"app/main.py":{"includeFiles":"signaldesk/**","maxDuration":60,"memory":1024}}}
